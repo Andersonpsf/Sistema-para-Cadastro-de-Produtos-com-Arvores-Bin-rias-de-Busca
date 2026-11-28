@@ -216,13 +216,48 @@ void posOrdem(No* raiz) {
         printf("[Cod: %d | %s] ", raiz->codigo, raiz->descricao);
     }
 }
+/*
+Funcao: estoqueCritico
+Descricao: Lista produtos cuja quantidade seja inferior ao valor informado pelo usuario
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+    quant   valor informado pelo usuario
+    i       variavel que controla o tamanho da lista
+Retorna:
+    Nenhum.
+*/
+No* critico[100];
+void estoqueCritico(No* raiz, int quant, int i){
 
-
-
-
-
-void main(){
-	No* raiz = NULL;
-    No* prod = NULL;
+	if(raiz!=NULL){
+		if(raiz->quantidade<quant){
+			critico[i] = raiz;
+			printf("\n| %-6d | %-25s | %-12s | R$ %-8.2f | Qtd: %-4d |\n",
+               raiz->codigo, raiz->descricao, raiz->marca, raiz->preco, raiz->quantidade);
+			i++;
+		} 
+			estoqueCritico(raiz->esquerda,quant, i);
+        	estoqueCritico(raiz->direita, quant, i);	
+		}
+	}
 	
+
+
+
+
+int main(){
+//	No* raiz = NULL;
+//    No* prod = NULL;
+    printf("Menu\n");
+    No* raiz = criaNo(1, "Texto", 5, 2.78, "Multilaser", "Mouse", 3);
+	No* prod = criaNo(2, "Texto", 3, 2.78, "Acer", "Mouse", 3);
+	No* prod1 = criaNo(3, "Texto", 2, 2.78, "Lenovo", "Mouse", 3);
+	
+	insere(raiz, prod);
+	insere(raiz, prod1);
+	
+	preOrdem(raiz);
+	estoqueCritico(raiz,4, 0);
+	
+	return 0;
 }
