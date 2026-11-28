@@ -1,54 +1,228 @@
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
+
+
 typedef struct No {
-	int chave; //chave de busca
+	int codigo; // Codigo de busca
 	float preco;
-	char item[50];
+	char descricao[50];
+	int quantidade;
+	
+	char marca[50];
+	char categoria[40];
+	int garantia_meses;
+	
 	struct No *esquerda;
 	struct No *direita; 
 	} No;
 	
-	No* criaNo(int valor) {
-		No* novoNo = (No*)malloc(sizeof(No));
-		novoNo->chave = valor;
-		printf("Nome do item:");
-		scanf("%s", novoNo->item);
-		printf("Preco do item: ");
-		scanf("%f", novoNo->preco);
-		novoNo->esquerda = novoNo->direita = NULL;
-		return novoNo;
-	}
-	
-	No* busca(No* raiz, int valor) {
-		if (raiz == NULL || raiz->chave == valor)
-			return raiz;
-		if (valor < raiz->chave)
-			return busca(raiz->esquerda, valor);
-		else
-			return busca(raiz->direita, valor);
-	}
-
-	No* insere(No* raiz, int valor) {
-		if (raiz == NULL)
-			return criaNo(valor);
-		if (valor < raiz->chave) {
-			raiz->esquerda = insere(raiz->esquerda, valor);
-			return raiz;
-		}
-		else if (valor > raiz->chave) {
-			raiz->direita = insere(raiz->direita, valor);
-			return raiz;
-		}
-		else // O valor já existe, somente retornar a raiz atual
-		return raiz;
+/*
+Funcao: criaNo
+Descricao: Aloca dinamicamente um novo no e inicializa seus campos.
+Parametros:
+	codigo      identificador unico do produto.
+    desc        texto descritivo do produto.
+    qtd         quantidade em estoque.
+    preco       preco unitario do produto.
+    marca       fabricante do produto.
+    cat         categoria do produto.
+    garantia    garantia em meses.
+Retorna:
+    Ponteiro para o novo no alocado.
+*/
+No* criaNo(int codigo, char desc[], int qtd, float preco, char marca[], char cat[], int garantia) {
+	No* novo = (No*)malloc(sizeof(No));
+    if (novo == NULL) {
+        printf("[ERRO] Memoria insuficiente!\n");
+        exit(1);
+    }
+    novo->codigo = codigo;
+    strcpy(novo->descricao, desc);
+    novo->quantidade = qtd;
+    novo->preco = preco;
+    strcpy(novo->marca, marca);
+    strcpy(novo->categoria, cat);
+    novo->garantia_meses = garantia;
+    novo->esquerda = NULL;
+    novo->direita = NULL;
+    return novo;
 }
 
-int main(){
 	
-	No* novo=criaNo(1);
-	insere(novo, 3);
-	insere(novo, 5);
-	No* retorno = busca(novo,3);
-	printf("%d /n", retorno->chave);
-	printf("%s/n",retorno->item);
+/*
+Funcao: insere
+Descricao: Insere um produto na ABB respeitando a ordenacao pelo codigo.
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+    novo    ponteiro para o no a ser inserido.
+Retorna:
+    Ponteiro para a raiz da subarvore atualizada.
+*/
+No* insere(No* raiz, No* novo) {
+    if (raiz == NULL) {
+        return novo;
+    }
+
+    if (novo->codigo < raiz->codigo) {
+        raiz->esquerda = insere(raiz->esquerda, novo);
+    } else if (novo->codigo > raiz->codigo) {
+        raiz->direita = insere(raiz->direita, novo);
+    } else {
+        printf("\n[ERRO] O codigo %d ja esta cadastrado no sistema!\n", novo->codigo);
+        free(novo);
+    }
+    return raiz;
+}
+
+
+/*
+Funcao: busca
+Descricao: Pesquisa um produto na ABB atraves da chave de codigo.
+Parametros:
+    raiz      ponteiro para a raiz da subarvore.
+    codigo    chave de busca.
+Retorna:
+    Ponteiro para o no encontrado ou NULL se nao existir.
+*/
+No* busca(No* raiz, int codigo) {
+    if (raiz == NULL || raiz->codigo == codigo) {
+        return raiz;
+    }
+    if (codigo < raiz->codigo) {
+        return busca(raiz->esquerda, codigo);
+    }
+    return busca(raiz->direita, codigo);
+}
+
+
+/*
+Funcao: menorValor
+Descricao: Encontra o no com menor codigo em uma subarvore.
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+Retorna:
+    Ponteiro para o no com menor valor.
+*/
+No* menorValor(No* raiz) {
+    No* atual = raiz;
+    while (atual != NULL && atual->esquerda != NULL) {
+        atual = atual->esquerda;
+    }
+    return atual;
+}
+
+
+/*
+Funcao: removeNo
+Descricao: Remove um no da ABB tratando casos sem filhos, 1 filho ou 2 filhos.
+Parametros:
+    raiz      ponteiro para a raiz da subarvore.
+    codigo    codigo do produto a ser removido.
+Retorna:
+    Ponteiro para a raiz da subarvore modificada.
+*/
+No* removeNo(No* raiz, int codigo) {
+    No* temp;
+
+    if (raiz == NULL) {
+        return NULL;
+    }
+
+    if (codigo < raiz->codigo) {
+        raiz->esquerda = removeNo(raiz->esquerda, codigo);
+    } else if (codigo > raiz->codigo) {
+        raiz->direita = removeNo(raiz->direita, codigo);
+    } else {
+        // Caso 1: No sem filhos (folha) 
+        if (raiz->esquerda == NULL && raiz->direita == NULL) {
+            free(raiz);
+            return NULL;
+        }
+        // Caso 2: No com apenas um filho 
+        else if (raiz->esquerda == NULL) {
+            temp = raiz->direita;
+            free(raiz);
+            return temp;
+        } else if (raiz->direita == NULL) {
+            temp = raiz->esquerda;
+            free(raiz);
+            return temp;
+        }
+        // Caso 3: No com dois filhos
+        temp = menorValor(raiz->direita);
+        raiz->codigo = temp->codigo;
+        strcpy(raiz->descricao, temp->descricao);
+        raiz->quantidade = temp->quantidade;
+        raiz->preco = temp->preco;
+        strcpy(raiz->marca, temp->marca);
+        strcpy(raiz->categoria, temp->categoria);
+        raiz->garantia_meses = temp->garantia_meses;
+
+        raiz->direita = removeNo(raiz->direita, temp->codigo);
+    }
+    return raiz;
+}
+
+
+/*
+Funcao: emOrdem
+Descricao: Percorre e exibe a arvore em ordem crescente pelo codigo.
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+Retorna:
+    Nenhum.
+*/
+void emOrdem(No* raiz) {
+    if (raiz != NULL) {
+        emOrdem(raiz->esquerda);
+        printf("| %-6d | %-25s | %-12s | R$ %-8.2f | Qtd: %-4d |\n",
+               raiz->codigo, raiz->descricao, raiz->marca, raiz->preco, raiz->quantidade);
+        emOrdem(raiz->direita);
+    }
+}
+
+
+/*
+Funcao: preOrdem
+Descricao: Percorre e exibe os nos da arvore em pre-ordem.
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+Retorna:
+    Nenhum.
+*/
+void preOrdem(No* raiz) {
+    if (raiz != NULL) {
+        printf("[Cod: %d | %s] ", raiz->codigo, raiz->descricao);
+        preOrdem(raiz->esquerda);
+        preOrdem(raiz->direita);
+    }
+}
+
+
+/*
+Funcao: posOrdem
+Descricao: Percorre e exibe os nos da arvore em pos-ordem.
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+Retorna:
+    Nenhum.
+*/
+void posOrdem(No* raiz) {
+    if (raiz != NULL) {
+        posOrdem(raiz->esquerda);
+        posOrdem(raiz->direita);
+        printf("[Cod: %d | %s] ", raiz->codigo, raiz->descricao);
+    }
+}
+
+
+
+
+
+void main(){
+	No* raiz = NULL;
+    No* prod = NULL;
+	
 }
