@@ -311,7 +311,7 @@ int menu(){
 	printf("\n5 - Exibição de Produtos em Faixa de Preço");
 	printf("\n6 - Exibição de Produtos em Estoque Crítico ");
 	printf("\n7 - Exibir produtos (preOrdem, emOrdem e posOrdem)");
-	printf("Insira uma das opcoes acima: ");
+	printf("\nInsira uma das opcoes acima: ");
 	scanf("%d", &opcao);
 	return opcao;
 	
@@ -329,12 +329,12 @@ int main(){
 				break;
 			case 2:
 				printf("\nCodigo do Produto para ser pesquisado: ");
-				scanf("%d ", &codigo);
+				scanf("%d", &codigo);
 				busca(raiz, codigo);
 				break;
 			case 3:
 				printf("\nCodigo do produto a ser removido: ");
-				scanf("%d ", &codigo);
+				scanf("%d", &codigo);
 				raiz = removeNo(raiz, codigo);
 				break;
 			case 4: 
@@ -346,7 +346,7 @@ int main(){
 				printf("\nPreco maximo: ");
 				scanf("%f", &max);
 				if(min>max){
-					printf("Valores invalidos!!");
+					printf("\nValores invalidos!!");
 				} else{
 					faixaPreco(raiz, min,max);
 				}
@@ -364,8 +364,11 @@ int main(){
 				printf("\nPosordem:\n");
 				posOrdem(raiz);
 				break;
+			case 0:
+				printf("\nSaindo do programa...");
+				break;
 			default:
-				printf("Opcao Invalida!!"); 	
+				printf("\nOpcao Invalida!!"); 	
 				break;
 		}
 	} while(opcao!=0);
