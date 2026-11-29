@@ -76,6 +76,54 @@ No* insere(No* raiz, No* novo) {
     return raiz;
 }
 
+/*
+Funcao: cadastrarInfo
+Descricao: O usuário insere as informações do produto, chama a função criar No
+e insere na arvore.
+Parametros:
+	codigo      identificador unico do produto.
+    desc        texto descritivo do produto.
+    qtd         quantidade em estoque.
+    preco       preco unitario do produto.
+    marca       fabricante do produto.
+    cat         categoria do produto.
+    garantia    garantia em meses.
+Retorna:
+    Ponteiro para a raiz da subarvore atualizada..
+*/
+
+No* cadastrarInfo(No* raiz){
+	int codigo, qtd, garantia;
+	float preco;
+	char marca[50];
+	char categoria[40];
+	char descricao[50];
+	
+	printf("Código do produto (unico): ");
+	scanf("%d", &codigo);
+	
+	printf("Descricao do produto: ");
+	scanf("%s", descricao);
+	
+	printf("Quantidade do produto: ");
+	scanf("%d", &qtd);
+	
+	printf("Preco do produto: ");
+	scanf("%f", &preco);
+	
+	printf("Marca do produto: ");
+	scanf("%s", marca);
+	
+	printf("Categoria do produto: ");
+	scanf("%s", categoria);
+	
+	printf("Garantia do produto: ");
+	scanf("%d", &garantia);
+	
+	No* novoNo = criaNo(codigo, descricao, qtd, preco, marca, categoria, garantia);
+	return insere(raiz, novoNo);
+}	
+
 
 /*
 Funcao: busca
@@ -222,42 +270,115 @@ Descricao: Lista produtos cuja quantidade seja inferior ao valor informado pelo 
 Parametros:
     raiz    ponteiro para a raiz da subarvore.
     quant   valor informado pelo usuario
-    i       variavel que controla o tamanho da lista
 Retorna:
     Nenhum.
 */
-No* critico[100];
-void estoqueCritico(No* raiz, int quant, int i){
+void estoqueCritico(No* raiz, int quant){
 
 	if(raiz!=NULL){
 		if(raiz->quantidade<quant){
-			critico[i] = raiz;
+			
 			printf("\n| %-6d | %-25s | %-12s | R$ %-8.2f | Qtd: %-4d |\n",
                raiz->codigo, raiz->descricao, raiz->marca, raiz->preco, raiz->quantidade);
-			i++;
 		} 
-			estoqueCritico(raiz->esquerda,quant, i);
-        	estoqueCritico(raiz->direita, quant, i);	
+			estoqueCritico(raiz->esquerda,quant);
+        	estoqueCritico(raiz->direita, quant);	
 		}
 	}
+
+//Exibição de Produtos em Faixa de Preço:
+//o Listar produtos cujo preço esteja dentro de um intervalo (mínimo e máximo) fornecido pelo
+//usuário	
+
+void faixaPreco(No* raiz, float min, float max){
+	if(raiz!=NULL){
+		if(raiz->preco>=min && raiz->preco<=max){
+			printf("\n Prod: | %-6d | %-25s | %-12s | R$ %-8.2f | Qtd: %-4d |\n",
+               raiz->codigo, raiz->descricao, raiz->marca, raiz->preco, raiz->quantidade);
+		}
+		faixaPreco(raiz->esquerda,min, max);
+        faixaPreco(raiz->direita, min, max);
+	} 
+}
+
+int menu(){
+	int opcao;
+	printf("\n=====MENU====");
+	printf("\n1 - Criar No");
+	printf("\n2 - Buscar Produto");
+	printf("\n3 - Remove No");
+	printf("\n4 - Buscar menor Valor");
+	printf("\n5 - Exibição de Produtos em Faixa de Preço");
+	printf("\n6 - Exibição de Produtos em Estoque Crítico ");
+	printf("\n7 - Exibir produtos (preOrdem, emOrdem e posOrdem)");
+	printf("Insira uma das opcoes acima: ");
+	scanf("%d", &opcao);
+	return opcao;
 	
-
-
-
+}
 
 int main(){
-//	No* raiz = NULL;
-//    No* prod = NULL;
-    printf("Menu\n");
-    No* raiz = criaNo(1, "Texto", 5, 2.78, "Multilaser", "Mouse", 3);
-	No* prod = criaNo(2, "Texto", 3, 2.78, "Acer", "Mouse", 3);
-	No* prod1 = criaNo(3, "Texto", 2, 2.78, "Lenovo", "Mouse", 3);
-	
-	insere(raiz, prod);
-	insere(raiz, prod1);
-	
-	preOrdem(raiz);
-	estoqueCritico(raiz,4, 0);
+	No* raiz = NULL;
+	int opcao, codigo, quant;
+	float min, max;
+	do{
+		opcao = menu();
+		switch(opcao){
+			case 1:
+				raiz = cadastrarInfo(raiz);
+				break;
+			case 2:
+				printf("\nCodigo do Produto para ser pesquisado: ");
+				scanf("%d ", &codigo);
+				busca(raiz, codigo);
+				break;
+			case 3:
+				printf("\nCodigo do produto a ser removido: ");
+				scanf("%d ", &codigo);
+				raiz = removeNo(raiz, codigo);
+				break;
+			case 4: 
+				menorValor(raiz);
+				break;
+			case 5:
+				printf("\nPreco minimo: ");
+				scanf("%f", &min);
+				printf("\nPreco maximo: ");
+				scanf("%f", &max);
+				if(min>max){
+					printf("Valores invalidos!!");
+				} else{
+					faixaPreco(raiz, min,max);
+				}
+				break;
+			case 6:
+				printf("\nProdutos cuja quantidade é inferior a: ");
+				scanf("%d", &quant);
+				estoqueCritico(raiz, quant);
+				break;
+			case 7:
+				printf("\nPre ordem:\n");
+				preOrdem(raiz);
+				printf("\n Em ordem:\n");
+				emOrdem(raiz);
+				printf("\nPosordem:\n");
+				posOrdem(raiz);
+				break;
+			default:
+				printf("Opcao Invalida!!"); 	
+				break;
+		}
+	} while(opcao!=0);
+//    printf("Menu\n");
+//    No* raiz = criaNo(1, "Texto", 5, 2.78, "Multilaser", "Mouse", 3);
+//	No* prod = criaNo(2, "Texto", 3, 5.78, "Acer", "Mouse", 3);
+//	No* prod1 = criaNo(3, "Texto", 2, 4.78, "Lenovo", "Mouse", 3);
+//	
+//	insere(raiz, prod);
+//	insere(raiz, prod1);
+//	faixaPreco(raiz, 1,5);
+//	preOrdem(raiz);
+//	estoqueCritico(raiz,4, 0);
 	
 	return 0;
 }
