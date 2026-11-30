@@ -142,6 +142,7 @@ No* busca(No* raiz, int codigo) {
         return busca(raiz->esquerda, codigo);
     }
     return busca(raiz->direita, codigo);
+    
 }
 
 
@@ -286,9 +287,15 @@ void estoqueCritico(No* raiz, int quant){
 		}
 	}
 
-//Exibição de Produtos em Faixa de Preço:
-//o Listar produtos cujo preço esteja dentro de um intervalo (mínimo e máximo) fornecido pelo
-//usuário	
+/*Funcao: faixaPreco
+Descricao: Listar produtos cujo preço esteja dentro de um intervalo (mínimo e máximo) fornecido pelo
+usuário
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+    min   valor minimo do intervalo 
+    max	  valor maximo do intervalo
+Retorna:
+    Nenhum.*/	
 
 void faixaPreco(No* raiz, float min, float max){
 	if(raiz!=NULL){
@@ -301,24 +308,51 @@ void faixaPreco(No* raiz, float min, float max){
 	} 
 }
 
+/*Funcao: menu
+Descricao: Mostra as opcoes do menu e retorna a opcao escolhida pelo
+usuário
+Parametros:
+    nenhum
+Retorna:
+    Opcao.*/	
 int menu(){
 	int opcao;
-	printf("\n=====MENU====");
+	printf("\n====== MENU ======\n");
 	printf("\n1 - Criar No");
 	printf("\n2 - Buscar Produto");
 	printf("\n3 - Remove No");
 	printf("\n4 - Buscar menor Valor");
-	printf("\n5 - Exibição de Produtos em Faixa de Preço");
-	printf("\n6 - Exibição de Produtos em Estoque Crítico ");
+	printf("\n5 - Exibicao de Produtos em Faixa de Preco ");
+	printf("\n6 - Exibicao de Produtos em Estoque Critico ");
 	printf("\n7 - Exibir produtos (preOrdem, emOrdem e posOrdem)");
+	printf("\n0 - Sair do programa\n");
 	printf("\nInsira uma das opcoes acima: ");
 	scanf("%d", &opcao);
 	return opcao;
 	
 }
 
+/*Funcao: exibirProdutoOuMensagem
+Descricao: Verifica se o produto foi encontrado, se sim exibe o produto, caso contrario
+mostra uma mensagem (indica que a arvore está vazia ou que o produto não foi encontrado)
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+    mensagem  mensagem caso o produto não seja encontrado ou a arvore esteja vazia
+Retorna:
+    nenhum.*/
+void exibirProdutoOuMensagem(No* raiz, char mensagem[]){
+	if(raiz!=NULL){
+		printf("\nProduto Encontrado!!\n");
+		printf("\n Prod: | %-6d | %-25s | %-12s | R$ %-8.2f | Qtd: %-4d |\n",
+        raiz->codigo, raiz->descricao, raiz->marca, raiz->preco, raiz->quantidade);
+	} else{
+		printf("\n%s\n", mensagem);
+		}
+}
+
 int main(){
 	No* raiz = NULL;
+	No* pesquisado = NULL;
 	int opcao, codigo, quant;
 	float min, max;
 	do{
@@ -330,7 +364,9 @@ int main(){
 			case 2:
 				printf("\nCodigo do Produto para ser pesquisado: ");
 				scanf("%d", &codigo);
-				busca(raiz, codigo);
+				pesquisado = busca(raiz, codigo);
+				exibirProdutoOuMensagem(pesquisado, "Produto nao encontrado!!");
+					
 				break;
 			case 3:
 				printf("\nCodigo do produto a ser removido: ");
@@ -338,7 +374,8 @@ int main(){
 				raiz = removeNo(raiz, codigo);
 				break;
 			case 4: 
-				menorValor(raiz);
+				pesquisado = menorValor(raiz);
+				exibirProdutoOuMensagem(pesquisado, "Arvore vazia!!");
 				break;
 			case 5:
 				printf("\nPreco minimo: ");
@@ -357,31 +394,21 @@ int main(){
 				estoqueCritico(raiz, quant);
 				break;
 			case 7:
-				printf("\nPre ordem:\n");
-				preOrdem(raiz);
 				printf("\n Em ordem:\n");
 				emOrdem(raiz);
-				printf("\nPosordem:\n");
+				printf("\n Pre ordem:\n");
+				preOrdem(raiz);
+				printf("\n Pos ordem:\n");
 				posOrdem(raiz);
 				break;
 			case 0:
 				printf("\nSaindo do programa...");
 				break;
 			default:
-				printf("\nOpcao Invalida!!"); 	
+				printf("\nOpcao Invalida!!\n"); 	
 				break;
 		}
 	} while(opcao!=0);
-//    printf("Menu\n");
-//    No* raiz = criaNo(1, "Texto", 5, 2.78, "Multilaser", "Mouse", 3);
-//	No* prod = criaNo(2, "Texto", 3, 5.78, "Acer", "Mouse", 3);
-//	No* prod1 = criaNo(3, "Texto", 2, 4.78, "Lenovo", "Mouse", 3);
-//	
-//	insere(raiz, prod);
-//	insere(raiz, prod1);
-//	faixaPreco(raiz, 1,5);
-//	preOrdem(raiz);
-//	estoqueCritico(raiz,4, 0);
 	
 	return 0;
 }
