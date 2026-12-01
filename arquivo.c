@@ -1,7 +1,6 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 
 typedef struct No {
     int codigo; // Codigo de busca
@@ -63,7 +62,7 @@ No* criaNo(int codigo, char desc[], int qtd, float preco, char marca[], char cat
 }
 
 /*
-Funcao: insere
+Funcao: insereNo
 Descricao: Insere um produto na ABB respeitando a ordenacao pelo codigo.
 Parametros:
     raiz    ponteiro para a raiz da subarvore.
@@ -71,15 +70,15 @@ Parametros:
 Retorna:
     Ponteiro para a raiz da subarvore atualizada.
 */
-No* insere(No* raiz, No* novo) {
+No* insereNo(No* raiz, No* novo) {
     if (raiz == NULL) {
         return novo;
     }
 
     if (novo->codigo < raiz->codigo) {
-        raiz->esquerda = insere(raiz->esquerda, novo);
+        raiz->esquerda = insereNo(raiz->esquerda, novo);
     } else if (novo->codigo > raiz->codigo) {
-        raiz->direita = insere(raiz->direita, novo);
+        raiz->direita = insereNo(raiz->direita, novo);
     } else {
         printf("\n[ERRO] O codigo %d ja esta cadastrado no sistema!\n", novo->codigo);
         free(novo);
@@ -173,7 +172,7 @@ No* cadastrarInfo(No* raiz) {
     
     novoNo = criaNo(codigo, descricao, qtd, preco, marca, categoria, garantia);
     printf("[OK] Produto cadastrado com sucesso!\n");
-    return insere(raiz, novoNo);
+    return insereNo(raiz, novoNo);
 }
 
 /*
@@ -213,12 +212,12 @@ No* removeNo(No* raiz, int codigo) {
     } else if (codigo > raiz->codigo) {
         raiz->direita = removeNo(raiz->direita, codigo);
     } else {
-        // Caso 1: No sem filhos (folha) 
+        /* Caso 1: No sem filhos (folha) */
         if (raiz->esquerda == NULL && raiz->direita == NULL) {
             free(raiz);
             return NULL;
         }
-        // Caso 2: No com apenas um filho 
+        /* Caso 2: No com apenas um filho */
         else if (raiz->esquerda == NULL) {
             temp = raiz->direita;
             free(raiz);
@@ -228,7 +227,7 @@ No* removeNo(No* raiz, int codigo) {
             free(raiz);
             return temp;
         }
-        // Caso 3: No com dois filhos
+        /* Caso 3: No com dois filhos */
         temp = menorValor(raiz->direita);
         raiz->codigo = temp->codigo;
         strcpy(raiz->descricao, temp->descricao);
@@ -270,7 +269,8 @@ Retorna:
 */
 void preOrdem(No* raiz) {
     if (raiz != NULL) {
-        printf("[Cod: %d | %s] ", raiz->codigo, raiz->descricao);
+        printf("| %-6d | %-25s | %-12s | R$ %-8.2f | Qtd: %-4d | Gar: %d m |\n",
+               raiz->codigo, raiz->descricao, raiz->marca, raiz->preco, raiz->quantidade, raiz->garantia_meses);
         preOrdem(raiz->esquerda);
         preOrdem(raiz->direita);
     }
@@ -288,7 +288,8 @@ void posOrdem(No* raiz) {
     if (raiz != NULL) {
         posOrdem(raiz->esquerda);
         posOrdem(raiz->direita);
-        printf("[Cod: %d | %s] ", raiz->codigo, raiz->descricao);
+        printf("| %-6d | %-25s | %-12s | R$ %-8.2f | Qtd: %-4d | Gar: %d m |\n",
+               raiz->codigo, raiz->descricao, raiz->marca, raiz->preco, raiz->quantidade, raiz->garantia_meses);
     }
 }
 
@@ -338,63 +339,87 @@ void faixaPreco(No* raiz, float min, float max, int *encontrados) {
 }
 
 /*
-Funcao: verificaBalanceamento
-Descricao: Verifica se a arvore esta balanceada: para todo no,
-a diferenca de altura entre as subarvores esquerda e direita esta dentro do intervalo [-1, 1].
-Calcula a altura e a verificacao no mesmo percurso O(n).
+Funcao: verificaBalanceamentoPassoAPasso
+Descricao: Percorre a arvore em pos-ordem calculando a altura de cada no (em nos)
+e exibindo seu fator de balanceamento (hEsq - hDir) de forma tabular.
 Parametros:
-    raiz    ponteiro para a raiz da subarvore.
+    raiz           ponteiro para a raiz da subarvore.
+    balanceada     ponteiro para flag (1 se toda a arvore estiver balanceada, 0 caso contrario).
 Retorna:
-    A altura da subarvore (em nos) se estiver balanceada ou -1 se nao estiver.
+    A altura da subarvore atual (em nos, onde arvore vazia = 0).
 */
-int verificaBalanceamento(No* raiz) {
-    int alturaEsq, alturaDir, diferenca;
+int verificaBalanceamentoPassoAPasso(No* raiz, int *balanceada) {
+    int alturaEsq, alturaDir, fb;
 
     if (raiz == NULL) {
         return 0;
     }
 
-    alturaEsq = verificaBalanceamento(raiz->esquerda);
-    if (alturaEsq == -1) {
-        return -1;
+    alturaEsq = verificaBalanceamentoPassoAPasso(raiz->esquerda, balanceada);
+    alturaDir = verificaBalanceamentoPassoAPasso(raiz->direita, balanceada);
+
+    fb = alturaEsq - alturaDir;
+
+    if (abs(fb) > 1) {
+        *balanceada = 0;
     }
 
-    alturaDir = verificaBalanceamento(raiz->direita);
-    if (alturaDir == -1) {
-        return -1;
-    }
-
-    diferenca = abs(alturaEsq - alturaDir);
-    if (diferenca > 1) {
-        return -1;
-    }
+    printf("| Cod: %-5d | %-18s | hEsq: %-2d | hDir: %-2d | FB: %+2d | %s |\n",
+           raiz->codigo,
+           raiz->descricao,
+           alturaEsq,
+           alturaDir,
+           fb,
+           (abs(fb) <= 1 ? "OK" : "DESBALANCEADO"));
 
     return 1 + (alturaEsq > alturaDir ? alturaEsq : alturaDir);
 }
 
 /*
 Funcao: exibirBalanceamento
-Descricao: Exibe uma mensagem informando se a arvore esta ou nao balanceada.
+Descricao: Exibe o diagnostico passo-a-passo de cada no e o resultado final da arvore.
 Parametros:
     raiz    ponteiro para a raiz da arvore.
 Retorna:
     Nenhum.
 */
 void exibirBalanceamento(No* raiz) {
-    int resultado;
+    int balanceada = 1;
+    int alturaTotalNos;
 
     if (raiz == NULL) {
         printf("\nArvore vazia.\n");
         return;
     }
 
-    resultado = verificaBalanceamento(raiz);
+    printf("\n--- Analise de Balanceamento (Folhas -> Raiz) ---\n");
+    printf("Formula: FB = hEsq - hDir (Valido: -1, 0, +1)\n\n");
 
-    if (resultado == -1) {
-        printf("\nA arvore nao esta balanceada.\n");
+    alturaTotalNos = verificaBalanceamentoPassoAPasso(raiz, &balanceada);
+
+    printf("\n--- Resultado Final ---\n");
+    /* Subtrai 1 para exibir a altura em numero de arestas (padrao da disciplina) */
+    printf("Altura total da arvore: %d\n", alturaTotalNos - 1);
+    if (balanceada) {
+        printf("Status: A arvore ESTA balanceada!\n");
     } else {
-        /* Subtrai 1 para exibir a altura em numero de arestas (padrao da disciplina) */
-        printf("\nA arvore esta balanceada!\nAltura da arvore: %d\n", resultado - 1);
+        printf("Status: A arvore NAO esta balanceada!\n");
+    }
+}
+
+/*
+Funcao: liberarArvore
+Descricao: Libera toda a memoria alocada dinamicamente para os nos da arvore em pos-ordem.
+Parametros:
+    raiz    ponteiro para a raiz da subarvore.
+Retorna:
+    Nenhum.
+*/
+void liberarArvore(No* raiz) {
+    if (raiz != NULL) {
+        liberarArvore(raiz->esquerda);
+        liberarArvore(raiz->direita);
+        free(raiz);
     }
 }
 
@@ -460,8 +485,17 @@ int main() {
     No* pesquisado = NULL;
     int opcao, codigo, quant, encontrados;
     float min, max;
+
+    raiz = insereNo(raiz, criaNo(50, "Notebook i7", 4, 4500.00, "Dell", "Computadores", 12));
+    raiz = insereNo(raiz, criaNo(30, "Teclado Mec", 3, 280.00, "Redragon", "Perifericos", 12));
+    raiz = insereNo(raiz, criaNo(70, "Monitor 27\"", 8, 1200.00, "LG", "Monitores", 24));
+    raiz = insereNo(raiz, criaNo(20, "Mouse Gamer", 12, 150.00, "Logitech", "Perifericos", 12));
+    raiz = insereNo(raiz, criaNo(40, "Webcam Full HD", 2, 320.00, "Logitech", "Acessorios", 12));
+    raiz = insereNo(raiz, criaNo(60, "Headset 7.1", 15, 450.00, "HyperX", "Audio", 24));
+    raiz = insereNo(raiz, criaNo(80, "SSD NVMe 1TB", 6, 580.00, "Kingston", "Armazenamento", 36));
     
     do {
+        system("cls");
         opcao = menu();
         switch (opcao) {
             case 1:
@@ -560,9 +594,8 @@ int main() {
                 emOrdem(raiz);
                 printf("\n--- Pre-Ordem ---\n");
                 preOrdem(raiz);
-                printf("\n\n--- Pos-Ordem ---\n");
+                printf("\n--- Pos-Ordem ---\n");
                 posOrdem(raiz);
-                printf("\n");
                 break;
                 
             case 8:
@@ -570,12 +603,18 @@ int main() {
                 break;
                 
             case 0:
-                printf("\nSaindo do programa...\n");
+                liberarArvore(raiz);
+                printf("\nMemoria liberada. Saindo do programa...\n");
                 break;
                 
             default:
                 printf("\n[ERRO] Opcao Invalida!!\n");     
                 break;
+        }
+        
+        if (opcao != 0) {
+            printf("\n");
+            system("pause");
         }
     } while (opcao != 0);
     
